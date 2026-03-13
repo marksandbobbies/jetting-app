@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="2T Jetting">
+<meta name="theme-color" content="#050508">
+<title>2T Jetting Pro</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#050508;font-family:'Trebuchet MS',Arial,sans-serif;color:#e0e0e0;-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:column;height:100%;height:-webkit-fill-available;max-width:430px;margin:0 auto;background:#0a0a0f;position:relative;overflow:hidden}
+
+/* ── Ribbon ── */
+#ribbon{
+  padding:10px 14px 6px;padding-top:max(10px,env(safe-area-inset-top));
+  background:#0a0a0f;flex-shrink:0;border-bottom:1px solid #1a1a22;
+}
+.ribbon-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ribbon-left{display:flex;flex-direction:column}
+.ribbon-title{font-size:18px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;line-height:1}
+.ribbon-sub{font-size:9px;color:#555;letter-spacing:0.16em;text-transform:uppercase;margin-top:2px}
+.ribbon-btns{display:flex;gap:6px;align-items:center}
+.r-btn{
+  background:transparent;border:1px solid #333;border-radius:8px;padding:6px 12px;
+  font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  cursor:pointer;font-family:inherit;min-height:32px;-webkit-appearance:none;white-space:nowrap;
+}
+.r-btn:active{opacity:0.7}
+.r-btn:disabled{opacity:0.25;pointer-events:none}
+
+/* Progress */
+.progress{display:flex;gap:3px}
+.prog-seg{height:3px;flex:1;border-radius:2px;background:#1a1a22;transition:background 0.3s}
+.prog-labels{display:flex;margin-top:3px}
+.prog-labels span{font-size:7px;flex:1;text-align:center;letter-spacing:0.06em;text-transform:uppercase;color:#333;transition:color 0.3s}
+
+/* ── Content ── */
+#content{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 14px;padding-bottom:max(20px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+
+/* ── Shared UI ── */
+.card{background:#13131a;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #2a2a35}
+.card-title{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+label{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;display:block;font-weight:700}
+input,select{
+  width:100%;background:#0a0a0f;border:1px solid #333;border-radius:8px;padding:11px;
+  color:#e0e0e0;font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus{border-color:#ff6b35}
+input::placeholder{color:#444}
+
+.btn-primary{
+  width:100%;border:none;border-radius:12px;padding:15px;color:#fff;font-size:14px;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;margin-top:8px;font-family:inherit;
+  min-height:52px;-webkit-appearance:none;display:block;
+}
+.btn-primary:active{opacity:0.8}
+.btn-primary:disabled{opacity:0.4;pointer-events:none}
+.btn-secondary{
+  width:100%;background:transparent;border:1px solid #444;border-radius:12px;padding:13px;
+  font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;
+  cursor:pointer;margin-top:8px;font-family:inherit;min-height:48px;-webkit-appearance:none;display:block;
+}
+.btn-secondary:active{opacity:0.7}
+
+.grid-2{display:flex;gap:8px}.grid-2>*{flex:1;min-width:0}
+.grid-3{display:flex;gap:8px}.grid-3>*{flex:1;min-width:0}
+
+.jcell{background:#0a0a0f;border-radius:8px;padding:10px 6px;text-align:center;border:1px solid #2a2a35}
+.jlbl{font-size:8px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px}
+.jval{font-size:20px;font-weight:700}
+.jval-sm{font-size:15px;font-weight:700}
+.stock-hint{font-size:8px;text-align:center;margin-top:3px;color:#333}
+
+/* Metric cards */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.metric-card{background:#0a0a0f;border:1px solid #2a2a35;border-radius:10px;padding:11px;position:relative;overflow:hidden}
+.metric-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0.6}
+.metric-label{font-size:8px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px}
+.metric-value{font-size:20px;font-weight:800}
+.metric-unit{font-size:9px;margin-top:2px}
+.metric-card.wide{grid-column:1/-1}
+
+/* CF bar */
+.cf-bar{background:#13131a;border:1px solid #2a2a35;border-radius:10px;padding:12px;margin-bottom:10px}
+.bar-track{height:8px;background:#1a1a22;border-radius:4px;position:relative;margin:6px 0 3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.4s}
+.bar-center{position:absolute;top:-2px;bottom:-2px;left:50%;width:2px;background:#555;transform:translateX(-50%)}
+
+/* Jetting compare */
+.jet-compare{display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.jet-compare .jcell{flex:2}
+.jet-arrow{flex:0 0 auto;text-align:center;font-size:16px;font-weight:900;padding:0 2px}
+.changed-cell{flex:2;border-radius:8px;padding:9px 6px;text-align:center;border:1px solid #333}
+
+/* Photo */
+.photo-drop{
+  border:2px dashed #444;border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;
+  margin-bottom:10px;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.photo-drop:active{background:#1a1a22}
+.photo-preview{width:100%;border-radius:12px;border:2px solid #333;object-fit:cover;max-height:240px;display:block;margin-bottom:10px}
+
+/* Plug reading selector */
+.plug-option{
+  display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;
+  border:1px solid #2a2a35;margin-bottom:6px;cursor:pointer;transition:all 0.2s;
+}
+.plug-option:active{opacity:0.8}
+.plug-option.selected{border-width:2px}
+.plug-dot{width:36px;height:36px;border-radius:50%;flex-shrink:0;border:2px solid #333}
+.plug-info{flex:1}
+.plug-name{font-size:14px;font-weight:700}
+.plug-desc{font-size:11px;line-height:1.4;margin-top:2px}
+
+.err-msg{font-size:12px;color:#e74c3c;margin-top:8px}
+.info-msg{font-size:12px;text-align:center;padding:6px 0}
+.tip-item{font-size:11px;color:#888;margin-bottom:4px;padding-left:10px;border-left:2px solid #333}
+.danger-banner{background:#1a0505;border:1px solid #552222;border-radius:10px;padding:10px 14px;margin-bottom:10px;color:#e74c3c;font-weight:800;font-size:13px}
+
+/* Location */
+.gps-btn{
+  width:100%;padding:11px;border-radius:8px;border:1px solid #333;background:transparent;
+  font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  cursor:pointer;margin-bottom:8px;font-family:inherit;min-height:44px;-webkit-appearance:none;display:block;
+}
+.gps-btn:active{opacity:0.8}
+.lookup-row{display:flex;gap:8px;margin-bottom:4px}
+.lookup-row input{flex:1}
+.lookup-btn{
+  padding:11px 14px;border-radius:8px;border:1px solid #555;background:#1a1a0a;
+  font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;
+  -webkit-appearance:none;min-height:44px;
+}
+.lookup-btn:disabled{opacity:0.4}
+.lookup-btn:active{opacity:0.7}
+
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px!important}
+
+/* Log & History */
+.log-entry{background:#0d0d14;border:1px solid #2a2a35;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.log-date{font-size:10px;color:#555;letter-spacing:0.08em}
+.log-bike{font-size:13px;font-weight:700;margin-top:2px}
+.log-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.log-tag{font-size:10px;padding:2px 8px;border-radius:4px;background:#1a1a22;color:#888}
+.log-notes{font-size:11px;color:#777;margin-top:6px;font-style:italic;line-height:1.4}
+.log-status{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:700;display:inline-block;margin-top:4px}
+.btn-log{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:transparent;
+  font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;
+  cursor:pointer;font-family:inherit;min-height:46px;-webkit-appearance:none;margin-top:6px;
+}
+.btn-log:active{opacity:0.7}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="ribbon">
+    <div class="ribbon-top">
+      <div class="ribbon-left">
+        <div class="ribbon-title" id="r-title">2T Jetting Pro</div>
+        <div class="ribbon-sub">Carburetor Tuning Advisor</div>
+      </div>
+      <div class="ribbon-btns">
+        <button class="r-btn" id="btn-home" onclick="goHome()">HOME</button>
+        <button class="r-btn" id="btn-back" onclick="goBack()">← BACK</button>
+      </div>
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="prog-labels" id="prog-labels"></div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<input type="file" id="file-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
+
+<script>
+var STEPS=['setup','location','jetting','capture'];
+var STEP_NAMES=['Your Bike','Location','Jetting','Spark Plug'];
+var BRANDS=['KTM','Honda','Yamaha','Suzuki','Gas Gas','Husqvarna','BETA','Kawasaki','TM Racing','Sherco'];
+var YEARS=[];for(var i=0;i<30;i++)YEARS.push(String(2026-i));
+var NEEDLES=[{v:'P1',l:'P1 — Leanest'},{v:'P2',l:'P2 — Lean'},{v:'P3',l:'P3 — Stock/Middle'},{v:'P4',l:'P4 — Rich'},{v:'P5',l:'P5 — Richest'}];
+var OILS=['30:1 — Rich','32:1','35:1 — Moderate','40:1 — Standard','50:1 — Lean','60:1'];
+var STOCK={mj:140,pj:38,np:'P3'};
+
+var THEMES={
+  'KTM':{accent:'#ff6b00',dim:'#331500',grad:'linear-gradient(135deg,#ff6b00,#cc4400)'},
+  'Honda':{accent:'#cc0000',dim:'#330000',grad:'linear-gradient(135deg,#cc0000,#990000)'},
+  'Yamaha':{accent:'#1a6fcc',dim:'#001533',grad:'linear-gradient(135deg,#1a6fcc,#0044aa)'},
+  'Suzuki':{accent:'#e8b800',dim:'#332900',grad:'linear-gradient(135deg,#e8b800,#bb9000)'},
+  'Gas Gas':{accent:'#dd1111',dim:'#330000',grad:'linear-gradient(135deg,#dd1111,#aa0000)'},
+  'Husqvarna':{accent:'#cccccc',dim:'#222222',grad:'linear-gradient(135deg,#666,#333)'},
+  'BETA':{accent:'#0055cc',dim:'#001133',grad:'linear-gradient(135deg,#0055cc,#003399)'},
+  'Kawasaki':{accent:'#4CAF50',dim:'#0a2a0a',grad:'linear-gradient(135deg,#4CAF50,#2E7D32)'},
+  'default':{accent:'#ff6b35',dim:'#1a1000',grad:'linear-gradient(135deg,#ff6b35,#ff4500)'}
+};
+
+var PLUG_READINGS=[
+  {id:'oil-fouled',label:'Oil Fouled',color:'#1a1a1a',border:'#333',barColor:'#c0392b',
+   desc:'Wet, black, oily coating. Plug is soaked with oil.',
+   meaning:'Excessive oil in combustion. Too much premix oil, worn crank seals, or reed valve issues.',
+   action:'Check premix ratio. Inspect crank seals and reeds. If premix is correct, consider leaner oil ratio.',danger:true},
+  {id:'carbon-fouled',label:'Carbon Fouled',color:'#2a2a2a',border:'#444',barColor:'#8e44ad',
+   desc:'Dry, sooty, matte black deposits. Not oily — dry carbon.',
+   meaning:'Running rich on fuel (not oil). Pilot or main jet too large for conditions.',
+   action:'Drop main jet 1-2 sizes. Check pilot jet and air screw. Verify air filter is clean.',danger:false},
+  {id:'too-cold',label:'Too Cold',color:'#3d2b3d',border:'#555',barColor:'#6c3483',
+   desc:'Dark gray-black with possible purple tinge.',
+   meaning:'Plug heat range too cold, or mixture is rich. Not reaching operating temp.',
+   action:'Try one step hotter plug. If jetting is correct, the heat range may be wrong.',danger:false},
+  {id:'cold-rich',label:'Cold or Rich',color:'#5a3a1a',border:'#8a6633',barColor:'#f5a623',
+   desc:'Dark brown to orange-brown insulator. Light deposits.',
+   meaning:'Running slightly rich. Common at altitude or cool weather without jetting changes.',
+   action:'Drop main jet 1 size. Consider raising needle clip 1 position (leaner).',danger:false},
+  {id:'ok',label:'OK',color:'#6b5a3a',border:'#8a7744',barColor:'#27ae60',
+   desc:'Medium tan / light brown. Slight gray. Clean electrode.',
+   meaning:'Good combustion. Mixture is acceptable. Safe to ride.',
+   action:'No changes needed. This is a good baseline. Log this setup!',danger:false},
+  {id:'better',label:'Better',color:'#9a8060',border:'#aa9970',barColor:'#2ecc71',
+   desc:'Light tan, minimal deposits. Electrode clean.',
+   meaning:'Excellent combustion. Very good air-fuel ratio.',
+   action:'No changes needed. This is ideal for performance and engine life.',danger:false},
+  {id:'best',label:'Best',color:'#b8a078',border:'#ccbb88',barColor:'#00cc66',
+   desc:'Very light gray/tan. Zero deposits. Bright clean electrode.',
+   meaning:'Perfect combustion. Optimal air-fuel ratio and heat range.',
+   action:'Perfect! Log this setup — this is your target. Do not lean further.',danger:false},
+  {id:'good',label:'Good',color:'#8a7755',border:'#aa9966',barColor:'#2ecc71',
+   desc:'Gray-tan, very minimal deposits.',
+   meaning:'Good combustion. Slightly lean of "Best" but perfectly safe.',
+   action:'No changes needed. Try 1 main richer if chasing perfection.',danger:false},
+  {id:'slightly-hot',label:'Slightly Hot',color:'#c8b898',border:'#ddccaa',barColor:'#f39c12',
+   desc:'Light gray to near-white insulator. Electrode looks pale.',
+   meaning:'Running slightly lean OR plug heat range too hot.',
+   action:'Go up 1 main jet size. If already correct for altitude, try colder plug.',danger:false},
+  {id:'hot-lean',label:'Hot or Lean',color:'#e8dcc8',border:'#f0e8d8',barColor:'#e74c3c',
+   desc:'White/chalky insulator. Electrode erosion or glazing.',
+   meaning:'LEAN — risk of detonation and piston damage.',
+   action:'STOP. Go up 2 main jet sizes immediately. Check for air leaks. Lower needle clip.',danger:true},
+  {id:'really-hot',label:'Really Hot or Lean',color:'#f5f0e8',border:'#fff',barColor:'#c0392b',
+   desc:'Blistered white. Burned electrode. Possible aluminum specks.',
+   meaning:'EXTREMELY LEAN — engine damage imminent. Detonation critical.',
+   action:'DO NOT RIDE. Go up 2-3 main sizes. Check air leaks, crank seals. Inspect piston.',danger:true}
+];
+
+var S={
+  step:'setup',yr:'2024',make:'',model:'',
+  mj:STOCK.mj,pj:STOCK.pj,np:STOCK.np,oil:'40:1 — Standard',
+  loc:null,locErr:null,wPress:null,wTemp:null,wHumidity:null,
+  mp:'',city:'',geo:false,
+  correctionFactor:null,airDensity:null,densityAlt:null,
+  recMj:null,recPj:null,recNp:null,
+  img:null,imgFile:null,selectedPlug:null,result:null,err:null,
+  sheetStatus:null,logNotes:''
+};
+
+// Session log history stored in localStorage
+var LOG_KEY='2t-jetting-logs';
+function getLogs(){try{return JSON.parse(localStorage.getItem(LOG_KEY)||'[]');}catch(e){return[];}}
+function saveLogs(logs){localStorage.setItem(LOG_KEY,JSON.stringify(logs));}
+
+function buildLogEntry(){
+  var tc=S.wTemp,tf=tc!=null?((tc*9/5)+32).toFixed(0):null;
+  var pr=S.result?S.result.plug:null;
+  return {
+    date:new Date().toISOString().split('T')[0]+' '+new Date().toTimeString().split(' ')[0].substring(0,5),
+    year:S.yr,make:S.make,model:S.model,oil:S.oil,
+    mj:S.mj,pj:S.pj,np:S.np,
+    location:locName()||S.city||'',
+    altitude:altFt(),tempF:tf?Number(tf):null,
+    pressure:pInHg(),humidity:S.wHumidity,
+    densityAlt:S.densityAlt,cf:S.correctionFactor,
+    plugReading:pr?pr.label:'',
+    recMj:S.result?S.result.sugMj:(S.recMj||''),
+    recPj:S.result?S.result.sugPj:(S.recPj||''),
+    recNp:S.result?S.result.sugNp:(S.recNp||''),
+    notes:S.logNotes||''
+  };
+}
+
+function logSession(){
+  var entry=buildLogEntry();
+  var logs=getLogs();
+  logs.unshift(entry);
+  saveLogs(logs);
+  S.sheetStatus='logged';
+  render();
+  setTimeout(function(){S.sheetStatus=null;render();},2500);
+}
+
+function downloadCSV(){
+  var logs=getLogs();
+  if(logs.length===0){alert('No sessions logged yet.');return;}
+  var headers=['Date','Year','Make','Model','Oil Mix','Main Jet','Pilot Jet','Needle','Location','Altitude ft','Temp °F','Pressure inHg','Humidity %','Density Alt ft','Correction Factor','Plug Reading','Rec Main','Rec Pilot','Rec Needle','Notes'];
+  var rows=[headers.join(',')];
+  for(var i=0;i<logs.length;i++){
+    var l=logs[i];
+    var row=[l.date,l.year,l.make,l.model,'"'+l.oil+'"',l.mj,l.pj,l.np,'"'+(l.location||'')+'"',l.altitude||'',l.tempF||'',l.pressure||'',l.humidity||'',l.densityAlt||'',l.cf||'','"'+(l.plugReading||'')+'"',l.recMj||'',l.recPj||'',l.recNp||'','"'+(l.notes||'').replace(/"/g,'""')+'"'];
+    rows.push(row.join(','));
+  }
+  var csv=rows.join('\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download='2t-jetting-log-'+new Date().toISOString().split('T')[0]+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function clearLogs(){
+  if(confirm('Delete all '+getLogs().length+' logged sessions? This cannot be undone.')){
+    localStorage.removeItem(LOG_KEY);render();
+  }
+}
+
+function T(){for(var k in THEMES)if(S.make&&k.toLowerCase()===S.make.toLowerCase())return THEMES[k];return THEMES['default'];}
+
+// ── Location & Weather ────────────────────────────────────────
+function pHpa(){if(S.wPress)return S.wPress;var v=parseFloat(S.mp);return(!isNaN(v)&&v>0)?v/0.02953:null;}
+function pInHg(){var p=pHpa();return p?(p*0.02953).toFixed(2):null;}
+function altFt(){return S.loc&&S.loc.alt!=null?Math.round(S.loc.alt*3.281):null;}
+function locName(){if(!S.loc)return null;if(S.loc.name)return S.loc.name+(S.loc.state?', '+S.loc.state:'');if(S.loc.lat)return S.loc.lat.toFixed(4)+', '+S.loc.lon.toFixed(4);return null;}
+
+function fetchGPS(){
+  if(!navigator.geolocation){S.locErr='GPS not available.';render();return;}
+  S.geo=true;S.locErr=null;render();
+  navigator.geolocation.getCurrentPosition(
+    function(p){fetchLoc('coords',null,p.coords.latitude,p.coords.longitude);},
+    function(e){S.geo=false;S.locErr=e.code===1?'GPS denied. Enter city/ZIP.':'GPS unavailable.';render();},
+    {enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+function doLookup(){if(!S.city.trim())return;fetchLoc('query',S.city,null,null);}
+
+function fetchLoc(mode,query,lat,lon){
+  S.geo=true;S.locErr=null;render();
+  function doWeather(p){
+    fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+'&current=temperature_2m,surface_pressure,relative_humidity_2m')
+    .then(function(r){return r.json();}).then(function(d){
+      S.loc={lat:p.lat,lon:p.lon,alt:p.alt,name:p.name,state:p.state};
+      S.wPress=(d.current&&d.current.surface_pressure)?d.current.surface_pressure:null;
+      S.wTemp=(d.current&&d.current.temperature_2m!=null)?d.current.temperature_2m:null;
+      S.wHumidity=(d.current&&d.current.relative_humidity_2m!=null)?d.current.relative_humidity_2m:null;
+      S.geo=false;computeDensity();computeJetting();render();
+    }).catch(function(){S.loc={lat:p.lat,lon:p.lon,alt:p.alt,name:p.name,state:p.state};S.geo=false;render();});
+  }
+  function doElev(p){
+    fetch('https://api.open-meteo.com/v1/elevation?latitude='+p.lat+'&longitude='+p.lon)
+    .then(function(r){return r.json();}).then(function(d){p.alt=(d.elevation&&d.elevation[0]!=null)?d.elevation[0]:null;doWeather(p);})
+    .catch(function(){p.alt=null;doWeather(p);});
+  }
+  if(mode==='query'){
+    fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(query.trim())+'&count=1&language=en&format=json')
+    .then(function(r){return r.json();}).then(function(d){
+      var res=d.results&&d.results[0];if(!res){S.locErr='Location not found.';S.geo=false;render();return;}
+      doElev({name:res.name,state:res.admin1||'',lat:res.latitude,lon:res.longitude});
+    }).catch(function(){S.locErr='Network error.';S.geo=false;render();});
+  } else {
+    fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=en')
+    .then(function(r){return r.json();}).then(function(d){doElev({name:d.city||d.locality||'Current Location',state:d.principalSubdivision||'',lat:lat,lon:lon});})
+    .catch(function(){doElev({name:'Current Location',state:'',lat:lat,lon:lon});});
+  }
+}
+
+// ── Density & Jetting Math ────────────────────────────────────
+function computeDensity(){
+  var pr=pHpa();if(!pr)return;
+  var tc=S.wTemp||15,tk=tc+273.15,hum=S.wHumidity||50;
+  var es=6.1078*Math.pow(10,(7.5*tc)/(237.3+tc));
+  var pv=(hum/100)*es,pd=pr-pv;
+  var rho=((pd*100)/(287.058*tk))+((pv*100)/(461.495*tk));
+  S.airDensity=Math.round(rho*10000)/10000;
+  S.correctionFactor=Math.round((1.225/rho)*1000)/1000;
+  var af=altFt()||0;
+  S.densityAlt=Math.round(af+(120*(tc-(15-(0.001981*af)))));
+}
+
+function computeJetting(){
+  var af=altFt(),pr=pHpa();
+  if(af==null&&pr==null){S.recMj=S.mj;S.recPj=S.pj;S.recNp=S.np;return;}
+  var alt=af||0;
+  S.recMj=Math.max(80,S.mj-Math.round(alt/2000)*2);
+  S.recPj=Math.max(20,S.pj-Math.round(alt/3500)*2);
+  var np=parseInt(S.np.replace('P',''));
+  S.recNp=alt>5500?'P'+Math.max(1,np-2):alt>2500?'P'+Math.max(1,np-1):S.np;
+  if(S.correctionFactor&&S.correctionFactor>1.06)S.recMj=Math.max(80,S.recMj-2);
+}
+
+// ── Plug Analysis ─────────────────────────────────────────────
+function selectPlug(id){S.selectedPlug=id;render();}
+function getPlugResult(){
+  var p=null;for(var i=0;i<PLUG_READINGS.length;i++){if(PLUG_READINGS[i].id===S.selectedPlug){p=PLUG_READINGS[i];break;}}
+  if(!p)return null;
+  var smj=S.mj,spj=S.pj,snp=S.np,npN=parseInt(S.np.replace('P',''));
+  if(p.id==='really-hot'||p.id==='hot-lean'){smj=S.mj+4;spj=S.pj+2;snp='P'+Math.min(5,npN+1);}
+  else if(p.id==='slightly-hot'){smj=S.mj+2;}
+  else if(p.id==='cold-rich'||p.id==='carbon-fouled'){smj=S.mj-2;spj=S.pj-2;snp='P'+Math.max(1,npN-1);}
+  else if(p.id==='too-cold'){smj=S.mj-2;}
+  return{plug:p,sugMj:smj,sugPj:spj,sugNp:snp};
+}
+
+function handlePhoto(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  S.imgFile=f;var r=new FileReader();
+  r.onload=function(ev){S.img=ev.target.result;render();};r.readAsDataURL(f);
+}
+
+function applyRecommended(){S.mj=S.recMj||S.mj;S.pj=S.recPj||S.pj;S.np=S.recNp||S.np;render();}
+function resetToStock(){S.mj=STOCK.mj;S.pj=STOCK.pj;S.np=STOCK.np;computeJetting();render();}
+
+// ── Navigation ────────────────────────────────────────────────
+function setStep(s){S.step=s;S.err=null;render();document.getElementById('content').scrollTop=0;}
+function goHome(){S.result=null;S.img=null;S.imgFile=null;S.err=null;S.selectedPlug=null;var fi=document.getElementById('file-input');if(fi)fi.value='';setStep('setup');}
+function goBack(){var idx=STEPS.indexOf(S.step);if(S.result){S.result=null;S.selectedPlug=null;render();return;}if(idx>0)setStep(STEPS[idx-1]);}
+function goNext(){var idx=STEPS.indexOf(S.step);if(idx<STEPS.length-1)setStep(STEPS[idx+1]);}
+function showPlugResult(){S.result=getPlugResult();render();document.getElementById('content').scrollTop=0;}
+
+// ── Render ────────────────────────────────────────────────────
+function x(s){if(s==null)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function render(){
+  var t=T(),a=t.accent,idx=STEPS.indexOf(S.step),isHome=S.step==='setup';
+  document.getElementById('r-title').style.color=a;
+  var bH=document.getElementById('btn-home'),bB=document.getElementById('btn-back');
+  bH.style.color=a;bH.style.borderColor=a+'55';bH.disabled=isHome;
+  bB.style.color=a;bB.style.borderColor=a+'55';bB.disabled=isHome;
+  var ph='',pl='';
+  for(var i=0;i<4;i++){
+    ph+='<div class="prog-seg'+(i<=idx?' active':'')+'" style="background:'+(i<=idx?a:'#1a1a22')+'"></div>';
+    pl+='<span style="color:'+(i<=idx?a:'#333')+'">'+STEP_NAMES[i]+'</span>';
+  }
+  document.getElementById('progress').innerHTML=ph;
+  document.getElementById('prog-labels').innerHTML=pl;
+  var c=document.getElementById('content');
+  if(S.step==='setup')c.innerHTML=renderSetup();
+  else if(S.step==='location')c.innerHTML=renderLocation();
+  else if(S.step==='jetting')c.innerHTML=renderJetting();
+  else if(S.step==='capture')c.innerHTML=renderCapture();
+}
+
+// ── Screen 1 ──
+function renderSetup(){
+  var a=T().accent,g=T().grad;
+  var yopts=YEARS.map(function(y){return'<option value="'+y+'"'+(S.yr===y?' selected':'')+'>'+y+'</option>';}).join('');
+  var mopts='<option value="">Select Make...</option>'+BRANDS.map(function(b){return'<option value="'+b+'"'+(S.make===b?' selected':'')+'>'+b+'</option>';}).join('');
+  var nopts=NEEDLES.map(function(o){return'<option value="'+o.v+'"'+(S.np===o.v?' selected':'')+'>'+o.l+'</option>';}).join('');
+  var oopts=OILS.map(function(o){return'<option value="'+o+'"'+(S.oil===o?' selected':'')+'>'+o+'</option>';}).join('');
+  return '<div class="card" style="border-color:'+a+'44"><div class="card-title" style="color:'+a+'">🏍 Your Bike</div>'+
+    '<div class="grid-3" style="margin-bottom:8px"><div><label style="color:'+a+'">Year</label><select onchange="S.yr=this.value">'+yopts+'</select></div><div><label style="color:'+a+'">Make</label><select style="color:'+a+';font-weight:700" onchange="S.make=this.value;render()">'+mopts+'</select></div><div><label style="color:'+a+'">Model</label><input type="text" placeholder="250 SX" value="'+x(S.model)+'" oninput="S.model=this.value" autocomplete="off"></div></div></div>'+
+    '<div class="card" style="border-color:'+a+'33"><div class="card-title" style="color:'+a+'">⚙ Current Jetting</div>'+
+    '<div class="grid-3" style="margin-bottom:8px"><div><label style="color:'+a+'">Main Jet</label><input type="number" style="text-align:center;font-size:22px;font-weight:800;padding:8px 4px" value="'+S.mj+'" oninput="S.mj=parseInt(this.value)||S.mj"><div class="stock-hint">Stock: '+STOCK.mj+'</div></div><div><label style="color:'+a+'">Pilot Jet</label><input type="number" style="text-align:center;font-size:22px;font-weight:800;padding:8px 4px" value="'+S.pj+'" oninput="S.pj=parseInt(this.value)||S.pj"><div class="stock-hint">Stock: '+STOCK.pj+'</div></div><div><label style="color:'+a+'">Needle</label><select style="font-size:12px;font-weight:800;padding:8px 4px" onchange="S.np=this.value">'+nopts+'</select><div class="stock-hint">Stock: '+STOCK.np+'</div></div></div></div>'+
+    '<div class="card"><div class="card-title" style="color:'+a+'">🛢 Gas / Oil Premix</div><select style="font-size:14px;font-weight:600" onchange="S.oil=this.value">'+oopts+'</select></div>'+
+    '<button class="btn-primary" style="background:'+g+'" onclick="goNext()">Next → Riding Location</button>'+
+    renderHistory();
+}
+
+// ── Screen 2 ──
+function renderLocation(){
+  var a=T().accent,g=T().grad;
+  var af=altFt(),ih=pInHg(),ph=pHpa(),ln=locName();
+  var locHtml='';
+  if(S.loc){
+    var tc=S.wTemp,tf=tc!=null?((tc*9/5)+32).toFixed(0):null;
+    locHtml='<div class="card" style="border-color:'+a+'44"><div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px">📍 '+x(ln)+'</div><div class="metric-grid">'+
+      (S.densityAlt!=null?'<div class="metric-card wide" style="border-color:'+a+'33"><div class="metric-label" style="color:'+a+'">Density Altitude</div><div class="metric-value" style="color:'+a+'">'+S.densityAlt.toLocaleString()+' ft</div><div class="metric-unit" style="color:#555">Effective altitude for jetting</div></div>':'')+
+      '<div class="metric-card" style="border-color:'+a+'22"><div class="metric-label" style="color:'+a+'">Temperature</div><div class="metric-value" style="color:'+a+'">'+(tf||'—')+'°F</div><div class="metric-unit" style="color:#555">'+(tc!=null?tc+'°C':'')+'</div></div>'+
+      (S.airDensity?'<div class="metric-card" style="border-color:'+a+'22"><div class="metric-label" style="color:'+a+'">Air Density</div><div class="metric-value" style="color:'+a+'">'+S.airDensity+'</div><div class="metric-unit" style="color:#555">kg/m³ (std: 1.225)</div></div>':'')+
+      '<div class="metric-card" style="border-color:'+a+'22"><div class="metric-label" style="color:'+a+'">Pressure</div><div class="metric-value" style="color:'+a+'">'+(ih||'—')+'</div><div class="metric-unit" style="color:#555">inHg'+(ph?' / '+Math.round(ph)+' hPa':'')+'</div></div>'+
+      '<div class="metric-card" style="border-color:'+a+'22"><div class="metric-label" style="color:'+a+'">Humidity</div><div class="metric-value" style="color:'+a+'">'+(S.wHumidity!=null?S.wHumidity+'%':'—')+'</div><div class="metric-unit" style="color:#555">Relative humidity</div></div>'+
+      '<div class="metric-card" style="border-color:'+a+'22"><div class="metric-label" style="color:'+a+'">Est. Altitude</div><div class="metric-value" style="color:'+a+'">'+(af!=null?af.toLocaleString():'—')+'</div><div class="metric-unit" style="color:#555">ft from elevation</div></div>'+
+      (S.correctionFactor?'<div class="metric-card" style="border-color:'+a+'22"><div class="metric-label" style="color:'+a+'">Correction Factor</div><div class="metric-value" style="color:'+a+'">'+S.correctionFactor+'×</div><div class="metric-unit" style="color:#555">vs sea-level std</div></div>':'')+
+    '</div></div>';
+  }
+  var cfBar='';
+  if(S.correctionFactor){
+    var cf=S.correctionFactor;
+    var cfC=cf>1.03?'#f87171':cf<0.97?'#60a5fa':'#4ade80';
+    var cfL=cf>1.03?'LEAN — Go leaner':cf<0.97?'RICH — Go richer':'NOMINAL';
+    var bp=Math.max(0,Math.min(100,((cf-0.85)/0.30)*100));
+    cfBar='<div class="cf-bar"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:9px;color:#555;letter-spacing:0.1em;text-transform:uppercase">Air / Fuel Shift</span><span style="font-size:12px;font-weight:800;color:'+cfC+'">'+cfL+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+bp+'%;background:linear-gradient(90deg,#60a5fa,#4ade80 50%,#f87171)"></div><div class="bar-center"></div></div><div style="display:flex;justify-content:space-between;margin-top:2px"><span style="font-size:8px;color:#60a5fa">← RICHER</span><span style="font-size:8px;color:#f87171">LEANER →</span></div></div>';
+  }
+  return '<div class="card"><div class="card-title" style="color:'+a+'">📍 Riding Location</div>'+
+    '<button class="gps-btn" style="border-color:'+(S.geo?a:'#333')+';color:'+(S.geo?a:'#888')+'" onclick="fetchGPS()">📡 Use GPS / Current Location</button>'+
+    '<div class="lookup-row"><input type="text" placeholder="ZIP or City, State" value="'+x(S.city)+'" oninput="S.city=this.value" onkeydown="if(event.key===\'Enter\')doLookup()" autocomplete="off"><button class="lookup-btn" style="color:'+a+'" onclick="doLookup()" '+(S.geo?'disabled':'')+'>Look Up</button></div>'+
+    '<div style="font-size:9px;color:#444;margin-bottom:6px">ZIP code or City, State</div>'+
+    (S.geo?'<div class="info-msg" style="color:'+a+'">⏳ Fetching weather data...</div>':'')+
+    (S.locErr?'<div class="err-msg">'+x(S.locErr)+'</div>':'')+'</div>'+
+    locHtml+cfBar+
+    (S.loc?'<button class="btn-primary" style="background:'+g+'" onclick="goNext()">Next → Jetting</button>':'')+
+    (!S.loc&&!S.geo?'<button class="btn-secondary" style="color:'+a+'" onclick="goNext()">Skip → Use Manual Jetting</button>':'');
+}
+
+// ── Screen 3 ──
+function renderJetting(){
+  var a=T().accent,g=T().grad;computeJetting();
+  var html='<div class="card" style="border-color:'+a+'33"><div class="card-title" style="color:'+a+'">⚙ Current Jetting</div>'+
+    '<div class="grid-3"><div class="jcell" style="border-color:'+a+'33"><div class="jlbl" style="color:'+a+'88">Main Jet</div><div class="jval">'+S.mj+'</div></div><div class="jcell" style="border-color:'+a+'33"><div class="jlbl" style="color:'+a+'88">Pilot Jet</div><div class="jval">'+S.pj+'</div></div><div class="jcell" style="border-color:'+a+'33"><div class="jlbl" style="color:'+a+'88">Needle</div><div class="jval">'+S.np+'</div></div></div>'+
+    '<button class="btn-secondary" style="font-size:10px;padding:9px;min-height:38px;color:'+a+'" onclick="resetToStock()">↺ Reset to Stock (MJ '+STOCK.mj+' / PJ '+STOCK.pj+' / '+STOCK.np+')</button></div>';
+  if(S.recMj!=null){
+    var rows=[['Main Jet',S.mj,S.recMj],['Pilot Jet',S.pj,S.recPj],['Needle',S.np,S.recNp]].map(function(r){
+      var ch=String(r[1])!==String(r[2]);
+      return '<div class="jet-compare"><div class="jcell"><div class="jlbl" style="color:#555">'+r[0]+'</div><div style="font-size:18px;color:#555;font-weight:700">'+r[1]+'</div></div><div class="jet-arrow" style="color:'+(ch?a:'#27ae60')+'">'+(ch?'→':'✓')+'</div><div class="changed-cell" style="border-color:'+(ch?a+'44':'#27ae6044')+';background:'+(ch?a+'11':'#27ae6011')+'"><div style="font-size:8px;color:'+(ch?a:'#27ae60')+';letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px">'+(ch?'CHANGE':'NO CHANGE')+'</div><div style="font-size:18px;color:'+(ch?a:'#27ae60')+';font-weight:800">'+r[2]+'</div></div></div>';
+    }).join('');
+    var anyC=String(S.mj)!==String(S.recMj)||String(S.pj)!==String(S.recPj)||S.np!==S.recNp;
+    html+='<div class="card" style="border-color:'+a+'55"><div class="card-title" style="color:'+a+'">🔧 Recommended Jetting</div><div style="display:flex;margin-bottom:6px"><div style="flex:2;font-size:8px;color:#555;text-align:center;letter-spacing:0.08em;text-transform:uppercase">Current</div><div style="flex:0 0 26px"></div><div style="flex:2;font-size:8px;color:'+a+';text-align:center;letter-spacing:0.08em;text-transform:uppercase">Suggested</div></div>'+rows+(anyC?'<button class="btn-secondary" style="font-size:11px;padding:10px;min-height:42px;color:'+a+';border-color:'+a+'55" onclick="applyRecommended()">✓ Apply Recommended Settings</button>':'')+'</div>';
+  }
+  if(S.loc){html+='<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:#888">📍 '+x(locName())+'</span>'+(altFt()!=null?'<span style="font-size:14px;font-weight:800;color:'+a+'">'+altFt().toLocaleString()+' ft</span>':'')+'</div></div>';}
+  html+='<button class="btn-primary" style="background:'+g+'" onclick="goNext()">📸 Next: Photograph Spark Plug</button>';
+  return html;
+}
+
+// ── Screen 4 ──
+function renderCapture(){
+  var a=T().accent,g=T().grad;
+  if(S.result)return renderPlugResults();
+  var jetBar='<div class="card" style="padding:10px 12px"><div class="grid-3"><div class="jcell"><div class="jlbl" style="color:'+a+'88">Main</div><div class="jval-sm">'+S.mj+'</div></div><div class="jcell"><div class="jlbl" style="color:'+a+'88">Pilot</div><div class="jval-sm">'+S.pj+'</div></div><div class="jcell"><div class="jlbl" style="color:'+a+'88">Needle</div><div class="jval-sm">'+S.np+'</div></div></div></div>';
+  var imgSec=S.img?'<img src="'+S.img+'" class="photo-preview">':'<div class="photo-drop" onclick="document.getElementById(\'file-input\').click()"><div style="font-size:44px;margin-bottom:8px">🔌</div><div style="font-size:14px;color:'+a+';font-weight:700">TAP TO PHOTOGRAPH</div><div style="font-size:10px;color:#555;margin-top:4px">Use flash · Remove plug · Fill frame</div></div>';
+  var camBtn=S.img?'<button class="btn-secondary" style="color:'+a+'" onclick="S.img=null;S.imgFile=null;document.getElementById(\'file-input\').value=\'\';render()">↺ Retake Photo</button>':'<button class="btn-primary" style="background:'+g+'" onclick="document.getElementById(\'file-input\').click()">📷 Open Camera</button>';
+
+  var readHtml='<div class="card"><div class="card-title" style="color:'+a+'">🔍 Select Plug Condition</div><div style="font-size:11px;color:#888;margin-bottom:8px;line-height:1.5">Compare your plug to the descriptions below. <strong style="color:#bbb">2-Stroke Note:</strong> A slight dark coating is normal since oil burns with the fuel. Only heavy wet black deposits indicate a problem.</div>';
+  for(var i=0;i<PLUG_READINGS.length;i++){
+    var p=PLUG_READINGS[i],sel=S.selectedPlug===p.id;
+    readHtml+='<div class="plug-option'+(sel?' selected':'')+'" style="'+(sel?'border-color:'+p.barColor+';background:'+p.barColor+'11':'')+'" onclick="selectPlug(\''+p.id+'\')"><div class="plug-dot" style="background:'+p.color+';border-color:'+p.border+'"></div><div class="plug-info"><div class="plug-name" style="color:'+(sel?p.barColor:'#ccc')+'">'+p.label+(p.danger?' ⚠️':'')+'</div><div class="plug-desc" style="color:#777">'+p.desc+'</div></div></div>';
+  }
+  readHtml+='</div>';
+
+  var analyzeBtn=S.selectedPlug?'<button class="btn-primary" style="background:'+g+'" onclick="showPlugResult()">🔬 Analyze & Get Recommendation</button>':'';
+
+  var tips='<div class="card"><div class="card-title" style="color:'+a+'">💡 Plug Chop Method</div>'+
+    '<div class="tip-item">Run at the throttle position you want to test (usually WOT)</div>'+
+    '<div class="tip-item">Kill engine immediately at speed — do NOT idle back</div>'+
+    '<div class="tip-item">Remove plug and inspect while hot</div>'+
+    '<div class="tip-item">Use a fresh plug for each test for accurate reads</div>'+
+    '<div class="tip-item">Read the insulator ring deep inside, not just the electrode tip</div>'+
+    '<div style="font-size:10px;color:#555;margin-top:8px;padding:8px;background:#0a0a0f;border-radius:6px"><strong style="color:'+a+'">Throttle → Circuit:</strong><br>0-¼ = Pilot jet / Air screw<br>¼-¾ = Needle position<br>¾-Full = Main jet</div></div>';
+
+  return jetBar+imgSec+camBtn+readHtml+analyzeBtn+tips;
+}
+
+function renderPlugResults(){
+  var r=S.result;if(!r)return'';
+  var p=r.plug,a=T().accent,g=T().grad;
+  var isGood=['ok','better','best','good'].indexOf(p.id)>=0;
+  var rows=[['Main Jet',S.mj,r.sugMj],['Pilot Jet',S.pj,r.sugPj],['Needle',S.np,r.sugNp]].map(function(rr){
+    var ch=String(rr[1])!==String(rr[2]);
+    return '<div class="jet-compare"><div class="jcell"><div class="jlbl" style="color:#555">'+rr[0]+'</div><div style="font-size:16px;color:#555;font-weight:700">'+rr[1]+'</div></div><div class="jet-arrow" style="color:'+(ch?a:'#27ae60')+'">'+(ch?'→':'✓')+'</div><div class="changed-cell" style="border-color:'+(ch?a+'44':'#27ae6044')+';background:'+(ch?a+'11':'#27ae6011')+'"><div style="font-size:8px;color:'+(ch?a:'#27ae60')+';letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px">'+(ch?'CHANGE':'NO CHANGE')+'</div><div style="font-size:18px;color:'+(ch?a:'#27ae60')+';font-weight:800">'+rr[2]+'</div></div></div>';
+  }).join('');
+  var anyC=String(S.mj)!==String(r.sugMj)||String(S.pj)!==String(r.sugPj)||S.np!==r.sugNp;
+
+  // Status badge for logging
+  var statusHtml='';
+  if(S.sheetStatus==='logged')statusHtml='<div class="log-status" style="background:#0a2a0a;color:#27ae60;border:1px solid #0a3a0a">✓ Session Saved</div>';
+
+  return (p.danger?'<div class="danger-banner">⚠ '+(p.id==='really-hot'?'DO NOT RIDE — EXTREME LEAN CONDITION':'CAUTION — '+p.label.toUpperCase()+' DETECTED')+'</div>':'')+
+    '<div class="card" style="border-color:'+p.barColor+'44"><div class="card-title" style="color:'+a+'">🔌 Spark Plug Reading</div><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:'+p.barColor+'22;border:2px solid '+p.barColor+';flex-shrink:0">'+(isGood?'✓':p.danger?'!':'~')+'</div><div><div style="font-size:18px;font-weight:800;color:'+p.barColor+'">'+x(p.label)+'</div></div></div><div style="font-size:12px;color:#999;line-height:1.6;padding-top:8px;border-top:1px solid #1a1a1a"><strong style="color:#ccc">What it means:</strong> '+x(p.meaning)+'</div></div>'+
+    '<div class="card"><div class="card-title" style="color:'+a+'">🔧 Recommended Action</div><div style="font-size:13px;color:#ccc;line-height:1.6">'+x(p.action)+'</div></div>'+
+    '<div class="card"><div class="card-title" style="color:'+a+'">⚙ Jetting Suggestion</div><div style="display:flex;margin-bottom:6px"><div style="flex:2;font-size:8px;color:#555;text-align:center;letter-spacing:0.08em;text-transform:uppercase">Current</div><div style="flex:0 0 26px"></div><div style="flex:2;font-size:8px;color:'+a+';text-align:center;letter-spacing:0.08em;text-transform:uppercase">Suggested</div></div>'+rows+(anyC?'<button class="btn-secondary" style="font-size:11px;padding:10px;min-height:42px;color:'+a+';border-color:'+a+'55" onclick="S.mj='+r.sugMj+';S.pj='+r.sugPj+';S.np=\''+x(r.sugNp)+'\';render()">✓ Apply Suggested Jetting</button>':'')+'</div>'+
+    (S.img?'<img src="'+S.img+'" style="width:100%;border-radius:12px;border:2px solid #333;object-fit:cover;max-height:140px;display:block;margin-bottom:10px">':'')+
+    (S.loc?'<div class="card" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:#888">📍 '+x(locName())+'</span>'+(altFt()!=null?'<span style="font-size:13px;font-weight:800;color:'+a+'">'+altFt().toLocaleString()+' ft</span>':'')+'</div></div>':'')+
+    // ── LOG THIS SESSION ──
+    '<div class="card" style="border-color:#1a2a1a"><div class="card-title" style="color:'+a+'">📊 Log This Session</div>'+
+      '<textarea placeholder="Optional notes (how did it run?)" rows="2" style="margin-bottom:8px;font-size:13px" oninput="S.logNotes=this.value">'+x(S.logNotes)+'</textarea>'+
+      statusHtml+
+      '<button class="btn-log" style="color:#27ae60;border-color:#1a3a1a" onclick="logSession()">💾 Save Session</button>'+
+      '<button class="btn-log" style="color:#888;border-color:#333" onclick="downloadCSV()">⬇ Download All as CSV</button>'+
+    '</div>'+
+    '<button class="btn-secondary" style="color:'+a+'" onclick="S.result=null;S.selectedPlug=null;S.img=null;S.imgFile=null;S.logNotes=\'\';document.getElementById(\'file-input\').value=\'\';render()">📷 New Photo / Reading</button>'+
+    '<button class="btn-primary" style="background:'+g+';margin-top:6px" onclick="goHome()">🔄 Start Over</button>'+
+    renderHistory()+
+    '<div style="height:16px"></div>';
+}
+
+// ── History Section (shows on results + home screen) ──
+function renderHistory(){
+  var logs=getLogs();
+  var a=T().accent;
+  if(logs.length===0)return'';
+  var html='<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="card-title" style="color:'+a+';margin-bottom:0">📋 Session History ('+logs.length+')</div><div style="display:flex;gap:6px"><button style="font-size:9px;color:#888;background:transparent;border:1px solid #333;border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit" onclick="downloadCSV()">⬇ CSV</button><button style="font-size:9px;color:#e74c3c;background:transparent;border:1px solid #33222;border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit" onclick="clearLogs()">🗑 Clear</button></div></div>';
+  var show=Math.min(logs.length,5);
+  for(var i=0;i<show;i++){
+    var l=logs[i];
+    html+='<div class="log-entry">'+
+      '<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="log-date">'+x(l.date)+'</div>'+(l.plugReading?'<span style="font-size:10px;color:'+a+';font-weight:700">'+x(l.plugReading)+'</span>':'')+'</div>'+
+      '<div class="log-bike">'+[l.year,l.make,l.model].filter(Boolean).join(' ')+'</div>'+
+      '<div class="log-tags">'+
+        (l.mj?'<span class="log-tag">MJ '+l.mj+'</span>':'')+
+        (l.pj?'<span class="log-tag">PJ '+l.pj+'</span>':'')+
+        (l.np?'<span class="log-tag">'+l.np+'</span>':'')+
+        (l.altitude?'<span class="log-tag">'+l.altitude+' ft</span>':'')+
+        (l.location?'<span class="log-tag">'+x(l.location)+'</span>':'')+
+      '</div>'+
+      (l.notes?'<div class="log-notes">"'+x(l.notes)+'"</div>':'')+
+    '</div>';
+  }
+  if(logs.length>5)html+='<div style="font-size:10px;color:#555;text-align:center;padding:6px">Showing 5 of '+logs.length+' — download CSV for full history</div>';
+  html+='</div>';
+  return html;
+}
+
+setStep('setup');
+</script>
+</body>
+</html>
